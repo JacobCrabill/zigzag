@@ -95,6 +95,12 @@ pub const Color = union(enum) {
         return .{ .rgb = .{ .r = r, .g = g, .b = b } };
     }
 
+    /// Format a color as an RGB hex string
+    pub fn toHexStr(c: Color, buf: *[6]u8) []const u8 {
+        const rgb = c.toRgb() orelse return "000000";
+        return std.fmt.bufPrint(buf, "{x:02}{x:02}{x:02}", .{ rgb.r, rgb.g, rgb.b }) catch "000000";
+    }
+
     /// Create a color from the 256-color palette
     pub fn color256(n: u8) Color {
         return .{ .ansi256 = n };
