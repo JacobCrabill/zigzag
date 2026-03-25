@@ -380,4 +380,10 @@ pub const Options = struct {
 
     /// Enable suspend/resume with Ctrl+Z
     suspend_enabled: bool = true,
+
+    /// Change the terminal's foreground color
+    foreground: ?color_mod.Color = null,
+
+    /// Change the terminal's background color
+    background: ?color_mod.Color = null,
 };

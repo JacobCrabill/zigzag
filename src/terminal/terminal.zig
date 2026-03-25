@@ -8,6 +8,7 @@ pub const ansi = @import("ansi.zig");
 pub const screen = @import("screen.zig");
 const unicode = @import("../unicode.zig");
 const Environment = @import("../core/environment.zig").Environment;
+const color_mod = @import("../style/color.zig");
 
 // Platform-specific implementation
 const is_wasm = builtin.os.tag == .wasi or builtin.cpu.arch == .wasm32 or builtin.cpu.arch == .wasm64;
@@ -257,6 +258,10 @@ pub const Config = struct {
     kitty_keyboard: bool = false,
     /// OSC 52 clipboard configuration
     osc52: Osc52Config = .{},
+    /// [optional] Set foreground color
+    foreground: ?color_mod.Color = null,
+    /// [optional] Set background color
+    background: ?color_mod.Color = null,
 };
 
 /// Terminal abstraction
@@ -347,6 +352,24 @@ pub const Terminal = struct {
             try self.writeBytes(ansi.kitty_keyboard_enable);
         }
 
+        // Set the dynamic foreground color (OSC 10)
+        if (self.config.foreground) |fg| {
+            var buf: [6]u8 = undefined;
+            const fg_rgb = fg.toHexStr(&buf);
+            try self.writeBytes(ansi.OSC ++ "10;#");
+            try self.writeBytes(fg_rgb);
+            try self.writeBytes(ansi.ST);
+        }
+
+        // Set the dynamic background color (OSC 11)
+        if (self.config.background) |bg| {
+            var buf: [6]u8 = undefined;
+            const bg_rgb = bg.toHexStr(&buf);
+            try self.writeBytes(ansi.OSC ++ "11;#");
+            try self.writeBytes(bg_rgb);
+            try self.writeBytes(ansi.ST);
+        }
+
         self.detectUnicodeWidthCapabilities();
         self.detectImageCapabilities();
 
@@ -392,6 +415,10 @@ pub const Terminal = struct {
 
         // Reset attributes
         self.writeBytes(ansi.reset) catch {};
+
+        // Reset terminal foreground and background colors
+        self.writeBytes(ansi.OSC ++ "110" ++ ansi.ST) catch {};
+        self.writeBytes(ansi.OSC ++ "111" ++ ansi.ST) catch {};
 
         self.flush() catch {};
 

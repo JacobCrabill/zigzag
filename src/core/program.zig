@@ -191,6 +191,8 @@ pub fn Program(comptime Model: type) type {
                 .output = self.options.output,
                 .kitty_keyboard = self.options.kitty_keyboard,
                 .osc52 = self.options.osc52,
+                .foreground = self.options.foreground,
+                .background = self.options.background,
             });
 
             // Set title if provided
